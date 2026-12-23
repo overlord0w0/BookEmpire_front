@@ -1,4 +1,6 @@
 import {
+  BookStatus,
+  IAdminStats,
   IBook,
   IBookFilterParams,
   IChat,
@@ -187,5 +189,59 @@ export const chatApiService = {
       offeredBook,
     });
     return data;
+  },
+};
+
+export const adminApiService = {
+  getStats: async () => {
+    const { data } = await axiosInstance.get<IAdminStats>("/admin/stats");
+    return data;
+  },
+
+  getUsers: async (search?: string) => {
+    const { data } = await axiosInstance.get<IUser[]>("/admin/users", {
+      params: search ? { search } : undefined,
+    });
+    return data;
+  },
+
+  updateUser: async (
+    id: string,
+    dto: { role?: "user" | "admin"; isVerified?: boolean }
+  ) => {
+    const { data } = await axiosInstance.patch<IUser>(`/admin/users/${id}`, dto);
+    return data;
+  },
+
+  deleteUser: async (id: string) => {
+    await axiosInstance.delete(`/admin/users/${id}`);
+  },
+
+  getBooks: async (search?: string) => {
+    const { data } = await axiosInstance.get<IBook[]>("/admin/books", {
+      params: search ? { search } : undefined,
+    });
+    return data;
+  },
+
+  updateBookStatus: async (id: string, status: BookStatus) => {
+    const { data } = await axiosInstance.patch<IBook>(
+      `/admin/books/${id}/status`,
+      { status }
+    );
+    return data;
+  },
+
+  deleteBook: async (id: string) => {
+    await axiosInstance.delete(`/admin/books/${id}`);
+  },
+
+  getReviews: async () => {
+    const { data } = await axiosInstance.get<IReview[]>("/admin/reviews");
+    return data;
+  },
+
+  deleteReview: async (id: string) => {
+    await axiosInstance.delete(`/admin/reviews/${id}`);
   },
 };

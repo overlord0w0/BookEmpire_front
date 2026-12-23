@@ -4,6 +4,7 @@ import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
 import { ThemeProvider } from "./context/ThemeContext";
 import { LanguageProvider } from "./i18n/LanguageContext";
+import { AdminPage } from "./pages/AdminPage";
 import { AuthPage } from "./pages/AuthPage";
 import { BookDetailsPage } from "./pages/BookDetailsPage";
 import { CatalogPage } from "./pages/CatalogPage";
@@ -40,6 +41,7 @@ export const App: React.FC = () => {
               <Route path="/users/:id" element={<ProfilePage />} />
               <Route path="/chat" element={<ChatPage />} />
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/admin" element={<AdminPage />} />
             </Routes>
 
             <Footer />

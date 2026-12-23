@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Heart, LogOut, Moon, Search, Sun, User as UserIcon } from "lucide-react";
+import { Heart, LogOut, Moon, Search, Shield, Sun, User as UserIcon } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { useTranslation } from "../i18n/LanguageContext";
 import { logoutThunk } from "../redux/slices/authSlice";
@@ -53,6 +53,16 @@ export const Navbar: React.FC = () => {
           >
             {t.nav.publishBook}
           </NavLink>
+          {isAuthenticated && user?.role === "admin" && (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) => `nav-link-item ${isActive ? "active" : ""}`}
+              style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+            >
+              <Shield size={15} />
+              {t.nav.adminPanel}
+            </NavLink>
+          )}
         </nav>
 
         <div className="nav-actions">

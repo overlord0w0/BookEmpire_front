@@ -127,3 +127,14 @@ export interface IMessage {
   isRead: boolean;
   createdAt: string;
 }
+
+export interface IAdminStats {
+  totalUsers: number;
+  verifiedUsers: number;
+  totalBooks: number;
+  activeBooks: number;
+  totalReviews: number;
+  totalChats: number;
+  booksByCity: Array<{ _id: string; count: number }>;
+  booksByGenre: Array<{ _id: string; count: number }>;
+}
