@@ -8,7 +8,6 @@ interface AuthState {
   loading: boolean;
   error: string | null;
   pendingVerificationEmail: string | null;
-  devCodeHint: string | null;
 }
 
 const initialState: AuthState = {
@@ -17,7 +16,6 @@ const initialState: AuthState = {
   loading: false,
   error: null,
   pendingVerificationEmail: null,
-  devCodeHint: null,
 };
 
 export const registerThunk = createAsyncThunk(
@@ -127,7 +125,6 @@ const authSlice = createSlice({
       .addCase(registerThunk.fulfilled, (state, action) => {
         state.loading = false;
         state.pendingVerificationEmail = action.payload.email;
-        state.devCodeHint = action.payload.devVerificationCode || null;
       })
       .addCase(registerThunk.rejected, (state, action) => {
         state.loading = false;
@@ -142,7 +139,6 @@ const authSlice = createSlice({
         state.user = action.payload;
         state.isAuthenticated = true;
         state.pendingVerificationEmail = null;
-        state.devCodeHint = null;
       })
       .addCase(verifyEmailThunk.rejected, (state, action) => {
         state.loading = false;

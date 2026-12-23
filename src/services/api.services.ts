@@ -23,7 +23,6 @@ export const authApiService = {
     const { data } = await axiosInstance.post<{
       message: string;
       email: string;
-      devVerificationCode?: string;
     }>("/auth/register", dto);
     return data;
   },
@@ -39,7 +38,6 @@ export const authApiService = {
   resendCode: async (email: string) => {
     const { data } = await axiosInstance.post<{
       message: string;
-      devVerificationCode?: string;
     }>("/auth/resend-code", { email });
     return data;
   },

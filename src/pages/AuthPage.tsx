@@ -28,12 +28,13 @@ export const AuthPage: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { loading, error, pendingVerificationEmail, devCodeHint } =
-    useAppSelector((state) => state.auth);
+  const { loading, error, pendingVerificationEmail } = useAppSelector(
+    (state) => state.auth
+  );
 
   const [mode, setMode] = useState<"login" | "register" | "verify">("login");
   const [digits, setDigits] = useState<string[]>(["", "", "", ""]);
-  const [localHint, setLocalHint] = useState<string | null>(null);
+  const [resentMessage, setResentMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
@@ -44,8 +45,8 @@ export const AuthPage: React.FC = () => {
     formState: { errors: loginErrors },
   } = useForm<{ email: string; password: string }>({
     defaultValues: {
-      email: "alex@bookempire.ua",
-      password: "password123",
+      email: "",
+      password: "",
     },
   });
 
@@ -97,12 +98,9 @@ export const AuthPage: React.FC = () => {
       })
     );
     if (registerThunk.fulfilled.match(res)) {
+      setDigits(["", "", "", ""]);
+      setResentMessage(false);
       setMode("verify");
-      if (res.payload.devVerificationCode) {
-        setDigits(res.payload.devVerificationCode.split(""));
-      } else {
-        setDigits(["", "", "", ""]);
-      }
     }
   };
 
@@ -151,20 +149,16 @@ export const AuthPage: React.FC = () => {
 
   const handleResendCode = async () => {
     if (!pendingVerificationEmail) return;
-    const res = await authApiService.resendCode(pendingVerificationEmail);
-    setLocalHint(res.devVerificationCode || null);
-    if (res.devVerificationCode) {
-      setDigits(res.devVerificationCode.split(""));
-    } else {
-      setDigits(["", "", "", ""]);
-    }
+    await authApiService.resendCode(pendingVerificationEmail);
+    setDigits(["", "", "", ""]);
+    setResentMessage(true);
   };
 
   const handleBackToRegister = () => {
     dispatch(clearAuthError());
     dispatch(setPendingEmail(null));
     setDigits(["", "", "", ""]);
-    setLocalHint(null);
+    setResentMessage(false);
     setMode("register");
   };
 
@@ -211,11 +205,6 @@ export const AuthPage: React.FC = () => {
                     <p>{t.auth.welcomeSubtitle}</p>
                   </div>
 
-                  <div className="auth-demo-box">
-                    {t.auth.demoHint}{" "}
-                    <strong>alex@bookempire.ua / password123</strong>
-                  </div>
-
                   <div className="form-group">
                     <label>{t.auth.emailLabel}</label>
                     <div className="input-with-icon">
@@ -223,6 +212,7 @@ export const AuthPage: React.FC = () => {
                       <input
                         type="email"
                         className="form-control"
+                        placeholder={t.auth.emailPlaceholder}
                         {...regLogin("email", { required: t.auth.emailRequired })}
                       />
                     </div>
@@ -240,6 +230,7 @@ export const AuthPage: React.FC = () => {
                       <input
                         type={showPassword ? "text" : "password"}
                         className="form-control"
+                        placeholder={t.auth.passwordPlaceholder}
                         {...regLogin("password", {
                           required: t.auth.passwordRequired,
                         })}
@@ -283,7 +274,7 @@ export const AuthPage: React.FC = () => {
                       <input
                         type="text"
                         className="form-control"
-                        placeholder="SofiaRomaniv13"
+                        placeholder={t.auth.namePlaceholder}
                         {...regSignup("name", {
                           required: t.auth.nameRequired,
                           minLength: { value: 2, message: t.auth.nameMin },
@@ -304,7 +295,7 @@ export const AuthPage: React.FC = () => {
                       <input
                         type="email"
                         className="form-control"
-                        placeholder="reader@gmail.com"
+                        placeholder={t.auth.emailPlaceholder}
                         {...regSignup("email", { required: t.auth.emailRequired })}
                       />
                     </div>
@@ -315,7 +306,6 @@ export const AuthPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Випадаючий список реальних міст України + Вік поруч */}
                   <div className="auth-row-2col">
                     <div className="form-group">
                       <label>{t.auth.cityLabel}</label>
@@ -377,6 +367,7 @@ export const AuthPage: React.FC = () => {
                       <input
                         type={showPassword ? "text" : "password"}
                         className="form-control"
+                        placeholder={t.auth.passwordPlaceholder}
                         {...regSignup("password", {
                           required: t.auth.passwordRequired,
                           minLength: { value: 6, message: t.auth.passwordMin },
@@ -408,19 +399,14 @@ export const AuthPage: React.FC = () => {
               <h2 style={{ fontSize: 22, marginBottom: 10 }}>
                 {t.auth.verifyTitle}
               </h2>
-              <p style={{ fontSize: 14, color: "#6e6a64", marginBottom: 16 }}>
+              <p style={{ fontSize: 14, color: "var(--color-text-muted)", marginBottom: 14 }}>
                 {t.auth.verifySubtitlePrefix}{" "}
                 <strong>{pendingVerificationEmail}</strong>.{" "}
                 {t.auth.verifySubtitleSuffix}
               </p>
 
-              {(devCodeHint || localHint) && (
-                <div className="dev-code-banner">
-                  💡 <strong>{t.auth.devCodeLabel}</strong>{" "}
-                  <span style={{ fontSize: 18, fontWeight: 800, color: "#724108" }}>
-                    {localHint || devCodeHint}
-                  </span>
-                </div>
+              {resentMessage && (
+                <div className="auth-info-notice">{t.auth.codeResentNotice}</div>
               )}
 
               {error && <div className="auth-error-alert">{error}</div>}
@@ -443,6 +429,16 @@ export const AuthPage: React.FC = () => {
                 ))}
               </div>
 
+              <p
+                style={{
+                  fontSize: 12.5,
+                  color: "var(--color-text-muted)",
+                  marginBottom: 18,
+                }}
+              >
+                {t.auth.spamHint}
+              </p>
+
               <button
                 type="submit"
                 className="btn-gold"
@@ -464,7 +460,7 @@ export const AuthPage: React.FC = () => {
               <button
                 type="button"
                 className="category-link-btn"
-                style={{ marginTop: 6, color: "#724108" }}
+                style={{ marginTop: 6, color: "var(--color-accent-heading)" }}
                 onClick={handleBackToRegister}
               >
                 {t.auth.backToRegister}

@@ -1148,14 +1148,14 @@
   margin-bottom: 16px;
 }
 
-.auth-demo-box {
-  background-color: var(--color-bg-cream);
-  border: 1px solid var(--color-border-warm);
+.auth-info-notice {
+  background-color: var(--color-verified-bg);
+  color: var(--color-verified-text);
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 13px;
-  color: var(--color-text-secondary);
-  margin-bottom: 4px;
+  font-weight: 500;
+  margin-bottom: 14px;
 }
 
 .otp-digits-row {
