@@ -9,6 +9,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  Shield,
   Star,
   X,
 } from "lucide-react";
@@ -357,6 +358,15 @@ export const ProfilePage: React.FC = () => {
 
           {isOwnProfile ? (
             <div className="profile-buttons-stack">
+              {profileUser.role === "admin" && (
+                <button
+                  className="btn-gold"
+                  style={{ backgroundColor: "var(--color-header-brown)" }}
+                  onClick={() => navigate("/admin")}
+                >
+                  <Shield size={16} /> {t.nav.adminPanel}
+                </button>
+              )}
               <button
                 className="btn-outline"
                 onClick={() => setIsEditingProfile(true)}
